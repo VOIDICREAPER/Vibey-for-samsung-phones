@@ -7,7 +7,6 @@ plugins {
 android {
     namespace = "com.vibey.localai"
     compileSdk = 36
-    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.vibey.localai"
@@ -19,15 +18,6 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
-
-        externalNativeBuild {
-            cmake {
-                arguments += listOf(
-                    "-DANDROID_STL=c++_shared",
-                    "-DANDROID_PLATFORM=android-29"
-                )
-            }
-        }
     }
 
     buildTypes {
@@ -37,13 +27,6 @@ android {
         }
         debug {
             isMinifyEnabled = false
-        }
-    }
-
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
         }
     }
 
@@ -74,8 +57,13 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
 
+    // Pre-compiled ARM64 llama.cpp Android AAR (No NDK/CMake build needed!)
+    implementation("com.github.kherel:llama.cpp-android:0.1.3")
+
+    // Shizuku & Shizuku Next API
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
+
+    // Dhizuku API
     implementation("io.github.iamr0s:Dhizuku-API:2.5.4")
 }
-
