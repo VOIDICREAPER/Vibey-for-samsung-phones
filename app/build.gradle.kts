@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.vibey.localai"
     compileSdk = 36
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.vibey.localai"
@@ -21,12 +22,9 @@ android {
 
         externalNativeBuild {
             cmake {
-                val ndkDir = android.ndkDirectory.absolutePath
                 arguments += listOf(
                     "-DANDROID_STL=c++_shared",
-                    "-DANDROID_PLATFORM=android-29",
-                    "-DVulkan_INCLUDE_DIR=$ndkDir/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include",
-                    "-DGGML_VULKAN_GLSLC_EXECUTABLE=$ndkDir/shader-tools/linux-x86_64/glslc"
+                    "-DANDROID_PLATFORM=android-29"
                 )
             }
         }
@@ -80,3 +78,4 @@ dependencies {
     implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("io.github.iamr0s:Dhizuku-API:2.5.4")
 }
+
