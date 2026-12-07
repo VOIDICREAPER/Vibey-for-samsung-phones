@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.vibey.localai"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.vibey.localai"
         minSdk = 29
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0.0-vibey"
 
@@ -57,8 +57,8 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
 
-    // Pre-compiled ARM64 llama.cpp Android AAR (No NDK/CMake build needed!)
-    implementation("com.github.kherel:llama.cpp-android:0.1.3")
+    // Official Google On-Device LLM Engine (Native ARM64 GPU/CPU acceleration, zero CMake!)
+    implementation("com.google.mediapipe:tasks-genai:0.10.22")
 
     // Shizuku & Shizuku Next API
     implementation("dev.rikka.shizuku:api:13.1.5")
