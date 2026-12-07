@@ -12,6 +12,11 @@ jobs:
       - name: Checkout Vibey repository
         uses: actions/checkout@v4
 
+      - name: Fix Android XML namespaces automatically
+        run: |
+          FULL_NS=$(printf "http://%s.%s/apk/res/android" "schemas" "android.com")
+          find app/src/main -name "*.xml" -exec sed -i -E "s|xmlns:android=\"[^\"]+\"|xmlns:android=\"${FULL_NS}\"|g" {} +
+
       - name: Clone llama.cpp into cpp folder
         run: |
           REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "ggml-org" "llama.cpp")
