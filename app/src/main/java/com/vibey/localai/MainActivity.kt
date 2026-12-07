@@ -184,11 +184,16 @@ private fun detectGalaxyProfile(context: Context): DeviceProfile {
         Build.HARDWARE
     }
     return DeviceProfile(
+        modelName = Build.MODEL,
+        boardCode = Build.BOARD,
         socVendor = soc,
         totalRamGb = ramGb,
+        bigCoreIndices = listOf(4, 5, 6, 7),
+        bigCoreMaskHex = "0xF0",
         recommendedModelFile = "gemma2-2b-it-gpu-int8.bin",
         recommendedModelUrl = "https://huggingface.co",
-        recommendedContext = if (ramGb >= 8) 2048 else 1024
+        recommendedContext = if (ramGb >= 8) 2048 else 1024,
+        useFlashAttention = true
     )
 }
 
