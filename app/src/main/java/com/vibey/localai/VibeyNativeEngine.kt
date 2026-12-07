@@ -1,7 +1,9 @@
 package com.vibey.localai
 
 import android.content.Context
+import android.llama.cpp.LLamaAndroid
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -9,29 +11,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 object VibeyNativeEngine {
-    private var nativeLoaded = false
 
-    init {
-        try {
-            System.loadLibrary("vibey_llama")
-            nativeLoaded = true
-        } catch (_: UnsatisfiedLinkError) {
-            nativeLoaded = false
-        }
-    }
-
-    external fun initModel(
-        modelPath: String,
-        nThreads: Int,
-        nCtx: Int,
-        nGpuLayers: Int,
-        flashAttn: Boolean,
-        cpuMaskHex: String
-    ): Boolean
-
-    external fun generateCompletion(prompt: String, maxTokens: Int = 512): String
-    external fun clearKvCache()
-    external fun unloadModel()
+    private val llama = LLamaAndroid.instance()
+    private var isModelLoaded = false
 
     fun getModelFile(context: Context, profile: DeviceProfile): File {
         val dir = File(context.filesDir, "models").apply { mkdirs() }
@@ -77,22 +59,46 @@ object VibeyNativeEngine {
     }
 
     suspend fun bootEngine(context: Context, profile: DeviceProfile): String = withContext(Dispatchers.IO) {
-        if (!nativeLoaded) return@withContext "Native JNI library missing."
         val file = getModelFile(context, profile)
         if (!file.exists()) return@withContext "Model not downloaded yet."
-
-        val ok = initModel(
-            modelPath = file.absolutePath,
-            nThreads = profile.bigCoreIndices.size.coerceAtLeast(4),
-            nCtx = profile.recommendedContext,
-            nGpuLayers = 99,
-            flashAttn = profile.useFlashAttention,
-            cpuMaskHex = profile.bigCoreMaskHex
-        )
-        if (ok) {
+        return@withContext try {
+            if (isModelLoaded) llama.unload()
+            llama.load(file.absolutePath)
+            isModelLoaded = true
             "Loaded ${profile.recommendedModelFile} on ${profile.socVendor} (${profile.bigCoreIndices.size} big cores)"
-        } else {
-            "Failed to initialize Vulkan/CPU engine."
+        } catch (e: Exception) {
+            "Engine load error: ${e.message}"
         }
+    }
+
+    suspend fun initModel(
+        modelPath: String,
+        nThreads: Int,
+        nCtx: Int,
+        nGpuLayers: Int,
+        flashAttn: Boolean,
+        cpuMaskHex: String
+    ): Boolean = withContext(Dispatchers.IO) {
+        try {
+            if (isModelLoaded) llama.unload()
+            llama.load(modelPath)
+            isModelLoaded = true
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    suspend fun generateCompletion(prompt: String, maxTokens: Int = 384): String = withContext(Dispatchers.IO) {
+        if (!isModelLoaded) return@withContext "Tap 'Boot AI' first to load the model."
+        try {
+            llama.send(prompt).toList().joinToString("")
+        } catch (e: Exception) {
+            "Generation error: ${e.message}"
+        }
+    }
+
+    fun clearKvCache() {
+        // Managed automatically per turn by LLamaAndroid
     }
 }
