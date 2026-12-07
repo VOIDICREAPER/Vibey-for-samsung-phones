@@ -8,9 +8,11 @@ import android.service.quicksettings.TileService
 class VibeyTileService : TileService() {
     override fun onClick() {
         super.onClick()
-        val launchIntent = Intent(applicationContext, MainActivity::class.java)
-        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        launchIntent.putExtra("auto_screen_assist", true)
+        val launchIntent = Intent(Intent.ACTION_MAIN).apply {
+            setClassName(packageName, "$packageName.MainActivity")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra("auto_screen_assist", true)
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val pending = PendingIntent.getActivity(
