@@ -42,7 +42,7 @@ Java_com_vibey_localai_VibeyNativeEngine_initModel(
     cparams.n_ctx = nCtx;
     cparams.n_threads = nThreads;
     cparams.n_threads_batch = nThreads;
-    cparams.flash_attn = flashAttn;
+    cparams.flash_attn_type = flashAttn ? LLAMA_FLASH_ATTN_TYPE_ENABLED : LLAMA_FLASH_ATTN_TYPE_DISABLED;
     g_ctx = llama_init_from_model(g_model, cparams);
     if (!g_ctx) return JNI_FALSE;
 
@@ -66,7 +66,7 @@ Java_com_vibey_localai_VibeyNativeEngine_generateCompletion(
     const llama_vocab* vocab = llama_model_get_vocab(g_model);
     std::vector<llama_token> tokens = common_tokenize(vocab, prompt, true, true);
 
-    llama_kv_self_clear(g_ctx);
+    llama_memory_clear(llama_get_memory(g_ctx), true);
     llama_batch batch = llama_batch_get_one(tokens.data(), tokens.size());
     if (llama_decode(g_ctx, batch) != 0) {
         return env->NewStringUTF("Decode failed.");
@@ -86,7 +86,7 @@ Java_com_vibey_localai_VibeyNativeEngine_generateCompletion(
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_vibey_localai_VibeyNativeEngine_clearKvCache(JNIEnv*, jobject) {
-    if (g_ctx) llama_kv_self_clear(g_ctx);
+    if (g_ctx) llama_memory_clear(llama_get_memory(g_ctx), true);
 }
 
 extern "C" JNIEXPORT void JNICALL
