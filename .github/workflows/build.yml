@@ -14,9 +14,8 @@ jobs:
 
       - name: Clone llama.cpp into cpp folder
         run: |
-          OWNER="ggml-org"
-          REPO="llama.cpp"
-          git clone --depth 1 "https://github.com{OWNER}/${REPO}.git" app/src/main/cpp/llama.cpp
+          REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "ggml-org" "llama.cpp")
+          git clone --depth 1 "$REPO_URL" app/src/main/cpp/llama.cpp
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
