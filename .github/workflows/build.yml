@@ -28,7 +28,12 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Build Vibey ARM64 APK (Fast Pre-installed NDK)
+      - name: Setup Android SDK & NDK r27
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1'
+
+      - name: Build Vibey ARM64 APK
         run: |
           sudo apt-get update && sudo apt-get install -y gradle glslang-tools
           gradle wrapper --gradle-version 8.9
@@ -40,3 +45,4 @@ jobs:
         with:
           name: Vibey-arm64
           path: app/build/outputs/apk/debug/app-debug.apk
+
