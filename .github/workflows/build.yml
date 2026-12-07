@@ -22,20 +22,16 @@ jobs:
           REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "ggml-org" "llama.cpp")
           git clone --depth 1 "$REPO_URL" app/src/main/cpp/llama.cpp
 
-      - name: Set up JDK 17
+      - name: Set up JDK 17 with Gradle Cache
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
 
-      - name: Setup Android SDK & NDK r27
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1'
-
-      - name: Initialize Gradle Wrapper & Build APK
+      - name: Build Vibey ARM64 APK (Using Pre-installed NDK)
         run: |
-          sudo apt-get update && sudo apt-get install -y gradle
+          sudo apt-get update && sudo apt-get install -y gradle glslang-tools
           gradle wrapper --gradle-version 8.9
           chmod +x gradlew
           ./gradlew assembleDebug
