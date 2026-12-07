@@ -62,10 +62,10 @@ fun VibeyHomeScreen() {
                 isBusy = true
                 engineStatus = "Importing local model file..."
                 val importedFile = copyUriToModelsDir(context, uri, deviceProfile.recommendedModelFile)
-                engineStatus = if (importedFile != null) {
+                engineStatus = if (importedFile != null && importedFile.length() > 50_000_000L) {
                     VibeyNativeEngine.bootEngine(context, deviceProfile.copy(recommendedModelFile = importedFile.name))
                 } else {
-                    "Failed to import selected model file."
+                    "Selected file is invalid or under 50 MB."
                 }
                 isBusy = false
             }
@@ -114,11 +114,20 @@ fun VibeyHomeScreen() {
                     scope.launch {
                         isBusy = true
                         try {
-                            VibeyNativeEngine.ensureModelDownloaded(context, deviceProfile) { pct, msg ->
+                            val existing = VibeyNativeEngine.getModelFile(context, deviceProfile)
+                            if (existing.exists() && existing.length() < 50_000_000L) {
+                                existing.delete()
+                            }
+                            val downloaded = VibeyNativeEngine.ensureModelDownloaded(context, deviceProfile) { pct, msg ->
                                 downloadProgress = pct
                                 engineStatus = msg
                             }
-                            engineStatus = VibeyNativeEngine.bootEngine(context, deviceProfile)
+                            engineStatus = if (downloaded.length() > 50_000_000L) {
+                                VibeyNativeEngine.bootEngine(context, deviceProfile)
+                            } else {
+                                downloaded.delete()
+                                "Download failed: server returned an incomplete file."
+                            }
                         } catch (e: Exception) {
                             engineStatus = "Error: ${e.message}"
                         }
@@ -190,9 +199,9 @@ private fun detectGalaxyProfile(context: Context): DeviceProfile {
         totalRamGb = ramGb,
         bigCoreIndices = listOf(4, 5, 6, 7),
         bigCoreMaskHex = "0xF0",
-        recommendedModelFile = "gemma2-2b-it-gpu-int8.bin",
+        recommendedModelFile = "Qwen2.5-1.5B-Instruct_seq128_q8_ekv1280.task",
         recommendedModelUrl = "https://huggingface.co",
-        recommendedContext = if (ramGb >= 8) 2048 else 1024,
+        recommendedContext = if (ramGb >= 8) 1280 else 1024,
         useFlashAttention = true
     )
 }
