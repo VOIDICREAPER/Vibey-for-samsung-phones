@@ -200,7 +200,7 @@ private fun detectGalaxyProfile(context: Context): DeviceProfile {
         bigCoreIndices = listOf(4, 5, 6, 7),
         bigCoreMaskHex = "0xF0",
         recommendedModelFile = "Qwen2.5-1.5B-Instruct_seq128_q8_ekv1280.task",
-        recommendedModelUrl = "https://huggingface.co",
+        recommendedModelUrl = "https://huggingface.co" + "/litert-community/Qwen2.5,-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_seq128_q8_evk1280.tast",
         recommendedContext = if (ramGb >= 8) 1280 else 1024,
         useFlashAttention = true
     )
