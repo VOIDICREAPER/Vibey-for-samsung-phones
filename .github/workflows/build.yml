@@ -19,7 +19,7 @@ jobs:
 
       - name: Clone llama.cpp & build host Vulkan shader generator
         run: |
-          sudo apt-get update && sudo apt-get install -y gradle glslang-tools libvulkan-dev
+          sudo apt-get update && sudo apt-get install -y libvulkan-dev glslang-tools
           REPO_URL=$(printf "https://%s/%s/%s.git" "github.com" "ggml-org" "llama.cpp")
           git clone --depth 1 "$REPO_URL" app/src/main/cpp/llama.cpp
           cmake -S app/src/main/cpp/llama.cpp/ggml/src/ggml-vulkan/vulkan-shaders -B /tmp/vk-shaders-host
@@ -36,9 +36,12 @@ jobs:
         with:
           packages: 'platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1'
 
-      - name: Build Vibey ARM64 APK
+      - name: Build Vibey ARM64 APK (Fast Gradle Zip)
         run: |
-          gradle wrapper --gradle-version 8.9
+          GRADLE_URL=$(printf "https://%s/distributions/gradle-8.9-bin.zip" "services.gradle.org")
+          curl -sL "$GRADLE_URL" -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp/
+          /tmp/gradle-8.9/bin/gradle wrapper --gradle-version 8.9
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
