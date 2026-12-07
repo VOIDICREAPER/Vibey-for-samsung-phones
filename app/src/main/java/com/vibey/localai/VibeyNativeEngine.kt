@@ -1,9 +1,8 @@
 package com.vibey.localai
 
 import android.content.Context
-import android.llama.cpp.LLamaAndroid
+import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -12,8 +11,7 @@ import java.net.URL
 
 object VibeyNativeEngine {
 
-    private val llama = LLamaAndroid.instance()
-    private var isModelLoaded = false
+    private var llmInstance: LlmInference? = null
 
     fun getModelFile(context: Context, profile: DeviceProfile): File {
         val dir = File(context.filesDir, "models").apply { mkdirs() }
@@ -62,43 +60,29 @@ object VibeyNativeEngine {
         val file = getModelFile(context, profile)
         if (!file.exists()) return@withContext "Model not downloaded yet."
         return@withContext try {
-            if (isModelLoaded) llama.unload()
-            llama.load(file.absolutePath)
-            isModelLoaded = true
-            "Loaded ${profile.recommendedModelFile} on ${profile.socVendor} (${profile.bigCoreIndices.size} big cores)"
+            llmInstance?.close()
+            val options = LlmInference.LlmInferenceOptions.builder()
+                .setModelPath(file.absolutePath)
+                .setMaxTokens(profile.recommendedContext)
+                .setPreferredBackend(LlmInference.Backend.GPU)
+                .build()
+            llmInstance = LlmInference.createFromOptions(context, options)
+            "Loaded ${profile.recommendedModelFile} on ${profile.socVendor} GPU"
         } catch (e: Exception) {
             "Engine load error: ${e.message}"
         }
     }
 
-    suspend fun initModel(
-        modelPath: String,
-        nThreads: Int,
-        nCtx: Int,
-        nGpuLayers: Int,
-        flashAttn: Boolean,
-        cpuMaskHex: String
-    ): Boolean = withContext(Dispatchers.IO) {
-        try {
-            if (isModelLoaded) llama.unload()
-            llama.load(modelPath)
-            isModelLoaded = true
-            true
-        } catch (_: Exception) {
-            false
-        }
-    }
-
     suspend fun generateCompletion(prompt: String, maxTokens: Int = 384): String = withContext(Dispatchers.IO) {
-        if (!isModelLoaded) return@withContext "Tap 'Boot AI' first to load the model."
+        val engine = llmInstance ?: return@withContext "Tap 'Boot AI' first to load the model."
         try {
-            llama.send(prompt).toList().joinToString("")
+            engine.generateResponse(prompt)
         } catch (e: Exception) {
             "Generation error: ${e.message}"
         }
     }
 
     fun clearKvCache() {
-        // Managed automatically per turn by LLamaAndroid
+        // Handled natively by MediaPipe LlmInference
     }
 }
